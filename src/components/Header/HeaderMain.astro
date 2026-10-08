@@ -1,0 +1,101 @@
+---
+import SearchBar from './SearchBar.svelte';
+import HeaderCartWidget from '../UI/HeaderCartWidget.svelte';
+import { useTranslations, type SupportedLanguage } from '../../i18n/utils';
+
+interface Props {
+  lang?: SupportedLanguage;
+}
+
+const { lang = 'es' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div class="w-full bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800/80 transition-colors">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3 sm:gap-6">
+    <!-- Left: Mobile Menu Trigger + Site Logo -->
+    <div class="flex items-center gap-3">
+      <!-- Mobile Drawer Open Button -->
+      <button
+        type="button"
+        id="mobile-drawer-btn"
+        class="lg:hidden p-2 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+        aria-label="Abrir categorías y menú"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+
+      <!-- Logo with link -->
+      <a href={lang === 'es' ? '/' : `/${lang}`} class="flex items-center shrink-0 group">
+        <img
+          src="https://cannaland.mx/wp-content/uploads/2025/06/logo-cannaland-e1788554267313.webp"
+          alt="Cannaland México Logo"
+          width="135"
+          height="63"
+          class="h-10 sm:h-12 w-auto object-contain transition-transform group-hover:scale-102"
+          fetchpriority="high"
+        />
+      </a>
+    </div>
+
+    <!-- Center: Search Bar (Desktop & Tablet) -->
+    <div class="flex-1 max-w-2xl hidden md:block">
+      <SearchBar
+        client:load
+        placeholder={t('header.search.placeholder')}
+        searchBtnText={t('header.search.btn')}
+        popularText={t('header.search.popular')}
+      />
+    </div>
+
+    <!-- Right: Account Sign-in / Sign-up & Cart Widget -->
+    <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+      <!-- Sign In / Sign Up Link -->
+      <a
+        href="/account"
+        class="hidden sm:flex items-center gap-2.5 p-2 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-emerald-500/10 dark:hover:bg-emerald-500/15 transition-all text-xs font-semibold group"
+      >
+        <div class="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-950 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col text-left leading-tight">
+          <span class="text-[10px] text-gray-400 uppercase font-medium">{t('header.account.title')}</span>
+          <span class="text-xs font-bold text-gray-800 dark:text-gray-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+            {t('header.account.login')}
+          </span>
+        </div>
+      </a>
+
+      <!-- Shopping Cart Widget -->
+      <HeaderCartWidget
+        client:load
+        cartText={t('header.cart.title')}
+        itemsText={t('header.cart.items')}
+      />
+    </div>
+  </div>
+
+  <!-- Mobile Search Bar (visible on small screens) -->
+  <div class="px-4 pb-3 md:hidden">
+    <SearchBar
+      client:load
+      placeholder={t('header.search.placeholder')}
+      searchBtnText={t('header.search.btn')}
+      popularText={t('header.search.popular')}
+    />
+  </div>
+</div>
+
+<script>
+  // Mobile drawer trigger hook
+  const mobileDrawerBtn = document.getElementById('mobile-drawer-btn');
+  if (mobileDrawerBtn) {
+    mobileDrawerBtn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('open-category'));
+    });
+  }
+</script>

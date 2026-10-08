@@ -1,0 +1,77 @@
+---
+import { useTranslations, type SupportedLanguage } from '../../i18n/utils';
+
+interface Props {
+  lang?: SupportedLanguage;
+}
+
+const { lang = 'es' } = Astro.props;
+const t = useTranslations(lang);
+
+const navItems = [
+  { key: 'menu.best_sellers', href: '/lo-mas-vendido' },
+  { key: 'menu.new', href: '/nuevos' },
+  { key: 'menu.under_500', href: '/categoria/menos-de-500' },
+  { key: 'menu.offers', href: '/ofertas', badge: 'Hot', badgeColor: 'bg-rose-500' },
+  { key: 'menu.rewards', href: '/rewards' },
+  { key: 'menu.shipping', href: '/envios' },
+  { key: 'menu.testimonials', href: 'https://www.trustpilot.com/review/cannaland.mx', target: '_blank' },
+  { key: 'menu.buy_again', href: '/comprar-de-nuevo' },
+  { key: 'menu.sell', href: '/vender' },
+  { key: 'menu.my_orders', href: '/mis-pedidos' },
+  { key: 'menu.blog', href: '/blog' },
+  { key: 'menu.help', href: 'https://ayuda.cannaland.mx', target: '_blank' },
+];
+---
+
+<nav class="w-full bg-emerald-900/90 dark:bg-gray-950 text-white border-b border-emerald-800/40 dark:border-gray-800 shadow-sm transition-colors" aria-label="Navegación principal">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+    <!-- Left: "Todo" / Categories Trigger Button -->
+    <div class="shrink-0 py-1.5 pr-4 border-r border-emerald-800/60 dark:border-gray-800">
+      <button
+        type="button"
+        id="all-categories-btn"
+        class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 dark:bg-emerald-600/20 dark:hover:bg-emerald-600/30 text-white text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer shadow-xs focus:outline-none focus:ring-2 focus:ring-emerald-400"
+      >
+        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+        <span>{t('menu.all')}</span>
+      </button>
+    </div>
+
+    <!-- Center: Main Navigation Links (Lo más vendido to Ayuda) -->
+    <div class="flex-1 overflow-x-auto no-scrollbar py-2">
+      <ul class="flex items-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-[13px] font-semibold text-emerald-100 dark:text-gray-300">
+        {navItems.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              target={item.target || '_self'}
+              rel={item.target ? 'noopener noreferrer' : undefined}
+              class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:text-white hover:bg-emerald-800/50 dark:hover:bg-gray-800/80 transition-all group"
+            >
+              <span>{t(item.key as any)}</span>
+
+              {item.badge && (
+                <span class={`px-1.5 py-0.2 rounded-full text-[9px] font-extrabold uppercase text-white ${item.badgeColor || 'bg-emerald-500'} shadow-xs`}>
+                  {item.badge}
+                </span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<script>
+  // Open categories drawer on "Todo" click
+  const allCategoriesBtn = document.getElementById('all-categories-btn');
+  if (allCategoriesBtn) {
+    allCategoriesBtn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('open-category'));
+    });
+  }
+</script>

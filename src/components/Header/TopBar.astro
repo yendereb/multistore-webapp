@@ -1,0 +1,41 @@
+---
+import ThemeToggle from '../UI/ThemeToggle.svelte';
+import LanguageSwitcher from '../UI/LanguageSwitcher.svelte';
+import { useTranslations, type SupportedLanguage } from '../../i18n/utils';
+
+interface Props {
+  lang?: SupportedLanguage;
+}
+
+const { lang = 'es' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div class="w-full bg-emerald-950 text-white border-b border-emerald-900/60 text-xs py-1.5 px-4 sm:px-6 transition-colors">
+  <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+    <!-- Left: Announcement -->
+    <div class="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+      <p class="text-[11px] sm:text-xs font-medium text-emerald-100 truncate">
+        {t('topbar.announcement')}
+      </p>
+    </div>
+
+    <!-- Right: Badges, Language & Theme Toggle -->
+    <div class="flex items-center gap-3 shrink-0">
+      <span class="hidden md:inline-flex items-center text-[11px] text-emerald-300 font-medium">
+        {t('topbar.legal')}
+      </span>
+
+      <span class="hidden md:inline text-emerald-800">|</span>
+
+      <!-- Language Selector -->
+      <LanguageSwitcher currentLang={lang} client:load />
+
+      <span class="text-emerald-800">|</span>
+
+      <!-- Dark / Light Mode Toggle in Top Right Corner -->
+      <ThemeToggle client:load />
+    </div>
+  </div>
+</div>

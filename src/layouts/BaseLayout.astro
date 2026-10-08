@@ -1,0 +1,53 @@
+---
+import '../styles/global.css';
+import SEO from '../components/SEO/SEO.astro';
+import TopBar from '../components/Header/TopBar.astro';
+import HeaderMain from '../components/Header/HeaderMain.astro';
+import NavigationMenu from '../components/Header/NavigationMenu.astro';
+import CategoryDrawer from '../components/Drawers/CategoryDrawer.svelte';
+import CartDrawer from '../components/Drawers/CartDrawer.svelte';
+import FooterCopyrights from '../components/Footer/FooterCopyrights.astro';
+import { type SupportedLanguage } from '../i18n/utils';
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: SupportedLanguage;
+}
+
+const {
+  title,
+  description,
+  lang = 'es',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/webp" href="https://cannaland.mx/wp-content/uploads/2025/06/logo-cannaland-e1788554267313.webp" />
+    <SEO title={title} description={description} lang={lang} />
+  </head>
+  <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+    <!-- Fixed Top Bar & Header Container -->
+    <header class="sticky top-0 z-40 w-full shadow-sm">
+      <TopBar lang={lang} />
+      <HeaderMain lang={lang} />
+      <NavigationMenu lang={lang} />
+    </header>
+
+    <!-- Interactive Drawers (Svelte Islands) -->
+    <CategoryDrawer client:load />
+    <CartDrawer client:load />
+
+    <!-- Main Page Content -->
+    <main class="flex-1 w-full">
+      <slot />
+    </main>
+
+    <!-- Footer Copyrights Section Only (replicated as requested) -->
+    <FooterCopyrights lang={lang} />
+  </body>
+</html>

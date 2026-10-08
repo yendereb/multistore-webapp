@@ -1,0 +1,116 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  image?: string;
+  lang?: string;
+}
+
+const {
+  title = 'CANNALAND MÉXICO | Tienda Oficial de Cannabis, CBD, Vape y Bienestar',
+  description = 'Compra legal y segura en México. Flores, Gomitas, Goteros, Vapes, Cartuchos y Smoke Shop con entrega rápida a todo el país y trazabilidad de laboratorio.',
+  canonicalUrl = Astro.url.href,
+  image = 'https://cannaland.mx/wp-content/uploads/2026/10/banner-cannaland-beelabs-2026.webp',
+  lang = 'es',
+} = Astro.props;
+
+// Schema.org Structured Data
+const schemaWebsite = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  'name': 'Cannaland México',
+  'alternateName': 'CANNALAND',
+  'url': 'https://cannaland.mx/',
+  'inLanguage': lang === 'es' ? 'es-MX' : 'en-US',
+  'potentialAction': {
+    '@type': 'SearchAction',
+    'target': {
+      '@type': 'EntryPoint',
+      'urlTemplate': 'https://cannaland.mx/buscar?q={search_term_string}',
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const schemaOrganization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  'name': 'CANNALAND MEXICO S.A.P.I de C.V',
+  'url': 'https://cannaland.mx/',
+  'logo': 'https://cannaland.mx/wp-content/uploads/2025/06/logo-cannaland-e1788554267313.webp',
+  'address': {
+    '@type': 'PostalAddress',
+    'streetAddress': 'Reforma 222',
+    'addressLocality': 'Cuauhtémoc',
+    'addressRegion': 'Ciudad de México',
+    'postalCode': '06600',
+    'addressCountry': 'MX',
+  },
+  'sameAs': [
+    'https://www.trustpilot.com/review/cannaland.mx',
+    'https://cannaland.us',
+    'https://cannaland.es',
+  ],
+};
+
+const schemaStore = {
+  '@context': 'https://schema.org',
+  '@type': 'OnlineStore',
+  'name': 'Cannaland México',
+  'description': description,
+  'url': 'https://cannaland.mx/',
+  'priceRange': '$$',
+  'currenciesAccepted': 'MXN',
+  'paymentAccepted': 'Cash, Credit Card, Debit Card, Transfer',
+};
+---
+
+<!-- Primary Meta Tags -->
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+<meta name="robots" content="index, follow" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#059669" />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+<meta property="og:site_name" content="Cannaland México" />
+<meta property="og:locale" content={lang === 'es' ? 'es_MX' : 'en_US'} />
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content={canonicalUrl} />
+<meta property="twitter:title" content={title} />
+<meta property="twitter:description" content={description} />
+<meta property="twitter:image" content={image} />
+
+<!-- Schema.org Structured Data (JSON-LD) -->
+<script type="application/ld+json" set:html={JSON.stringify(schemaWebsite)} />
+<script type="application/ld+json" set:html={JSON.stringify(schemaOrganization)} />
+<script type="application/ld+json" set:html={JSON.stringify(schemaStore)} />
+
+<!-- Theme FOUC Prevention Script -->
+<script is:inline>
+  (function () {
+    try {
+      const storedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', 'light');
+      }
+    } catch (e) {}
+  })();
+</script>

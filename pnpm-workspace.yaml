@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+  '@img/sharp-libvips-darwin-arm64': true
+minimumReleaseAgeExclude:
+  - astro@7.3.7

@@ -1,0 +1,42 @@
+---
+interface Props {
+  alt?: string;
+  linkUrl?: string;
+}
+
+const {
+  alt = 'Cannaland BeeLabs 2026 - Lo mejor en cannabis y bienestar',
+  linkUrl = '/lo-mas-vendido',
+} = Astro.props;
+
+const heroImageUrl = 'https://cannaland.mx/wp-content/uploads/2026/10/banner-cannaland-beelabs-2026.webp';
+---
+
+<section class="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-6" aria-label="Banner promocional principal">
+  <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl shadow-xl shadow-emerald-950/10 dark:shadow-black/50 border border-emerald-900/10 dark:border-gray-800 bg-emerald-950 transition-transform duration-300 hover:shadow-2xl">
+    <a href={linkUrl} class="block group focus:outline-none focus:ring-4 focus:ring-emerald-500/50">
+      <picture>
+        <source
+          media="(max-width: 768px)"
+          srcset="https://cannaland.mx/wp-content/uploads/2026/10/banner-cannaland-beelabs-2026-768x211.webp"
+        />
+        <source
+          media="(max-width: 1024px)"
+          srcset="https://cannaland.mx/wp-content/uploads/2026/10/banner-cannaland-beelabs-2026-1024x281.webp"
+        />
+        <img
+          src={heroImageUrl}
+          alt={alt}
+          width="1600"
+          height="439"
+          fetchpriority="high"
+          decoding="async"
+          class="w-full h-auto object-cover transform group-hover:scale-[1.01] transition-transform duration-500 ease-out"
+        />
+      </picture>
+      
+      <!-- Subtle gradient overlay on hover for interactive polish -->
+      <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+    </a>
+  </div>
+</section>
