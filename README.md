@@ -1,43 +1,126 @@
-# Astro Starter Kit: Minimal
+# multistoreWebapp - Customer Storefront
 
-```sh
-npm create astro@latest -- --template minimal
-```
+[![Astro](https://img.shields.io/badge/Astro-5.0-orange.svg)](https://astro.build/)
+[![Svelte](https://img.shields.io/badge/Svelte-5.0-red.svg)](https://svelte.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC.svg)](https://tailwindcss.com/)
+[![AWS Amplify](https://img.shields.io/badge/AWS-Amplify-FF9900.svg)](https://aws.amazon.com/amplify/)
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Production-ready, highly responsive e-commerce storefront web application built with **Astro**, **Svelte 5**, and **Tailwind CSS**. 
 
-## 🚀 Project Structure
+The design is modeled after modern e-commerce storefronts (featuring brand-signature green accents, top bar announcements, collapsible category and cart sidebars) and is deeply integrated with the **GoMultistore** backend API to render dynamically configured banners and custom landing page sections in real time.
 
-Inside of your Astro project, you'll see the following folders and files:
+---
+
+## 1. Key Features & Architecture
+
+- **Dynamic Storefront Layout Engine**:
+  - Automatically fetches the active layout from `GET /api/v1/storefront/home`.
+  - **Dynamic Top Bar**: Displays rich HTML promotional messages (max 50px) with toggle controls managed via the backoffice admin.
+  - **Custom Dynamic Sections**: Renders sections created in the admin panel with support for:
+    - Background mode: `transparent`, `solid`, or multi-stop `gradient` (up to 3 custom color stops and custom degree angles).
+    - Optional container rounded corners.
+    - Sanitized rich HTML content rendered seamlessly across desktop and mobile viewports.
+- **Collapsible Navigation & Drawers**:
+  - **Left Sidebar**: Slide-over categories navigation with quick links to best sellers, categories, and support.
+  - **Right Sidebar**: Interactive shopping cart drawer with item count badges and live subtotal calculations.
+- **Hybrid Rendering Model**:
+  - Pre-renders static structure for ultra-fast First Contentful Paint (FCP).
+  - Hydrates live backend sections on the client side with automatic fallback states.
+
+---
+
+## 2. Project Directory Layout
 
 ```text
-/
+multistoreWebapp/
 ├── public/
+│   ├── banner-cannaland-beelabs-2026.webp   # Promotional hero banner
+│   └── favicon.svg
 ├── src/
+│   ├── components/
+│   │   ├── CartDrawer.svelte                # Collapsible shopping cart drawer
+│   │   ├── CategoryDrawer.svelte            # Collapsible categories menu
+│   │   ├── DynamicSections.svelte          # Reactive dynamic section renderer
+│   │   ├── Footer.astro                     # Minimal copyright footer (.wd-copyrights)
+│   │   ├── Header.astro                     # Main navigation, search, and action triggers
+│   │   └── TopBar.svelte                    # Configurable dynamic top banner
+│   ├── layouts/
+│   │   └── Layout.astro                     # Base HTML shell with Google Fonts
+│   ├── lib/
+│   │   └── types.ts                         # Storefront DTO and TypeScript interfaces
 │   └── pages/
-│       └── index.astro
-└── package.json
+│       └── index.astro                      # Main landing page
+├── astro.config.mjs                         # Astro configuration with Svelte & Tailwind
+├── package.json
+└── tailwind.config.cjs                      # Custom palette with signature brand green
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+---
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## 3. Local Development
 
-Any static assets, like images, can be placed in the `public/` directory.
+```bash
+# Enter project directory
+cd multistoreWebapp
 
-## 🧞 Commands
+# Install dependencies
+npm install
 
-All commands are run from the root of the project, from a terminal:
+# Start local dev server at http://localhost:4321
+npm run dev
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+# Build production bundle for static hosting
+npm run build
 
-## 👀 Want to learn more?
+# Preview production build locally
+npm run preview
+```
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+---
+
+## 4. Deployment to AWS Amplify
+
+The web application is deployed on **AWS Amplify Hosting**.
+
+### Live Deployment Details
+
+| Resource | Value |
+|---|---|
+| **Amplify App Name** | `multistore-webapp` |
+| **Amplify App ID** | `d3307drj6czkhg` |
+| **Branch** | `main` |
+| **AWS Region** | `us-east-1` |
+| **Live Production URL** | [https://main.d3307drj6czkhg.amplifyapp.com](https://main.d3307drj6czkhg.amplifyapp.com) |
+
+### Reverse Proxy Configuration
+
+AWS Amplify provides a built-in reverse proxy rewrite rule directing all `/api/*` traffic to the live `GoMultistore` Lambda Function URL:
+
+- **Source**: `/api/<*>`
+- **Target**: `https://j2y33gk7dof54rzthzvguyjd4m0ruisk.lambda-url.us-east-1.on.aws/api/<*>`
+- **Status**: `200` (Rewrite)
+
+This setup avoids cross-origin CORS limitations and enables both build-time and client-side requests to use relative endpoints (`/api/v1/storefront/home`).
+
+### Build & Deploy Procedure
+
+```bash
+# 1. Install dependencies and generate static production distribution
+npm install
+npm run build
+
+# 2. Package output directory
+cd dist
+zip -r ../deploy.zip .
+cd ..
+
+# 3. Deploy bundle to AWS Amplify branch
+aws amplify start-deployment \
+  --app-id d3307drj6czkhg \
+  --branch-name main \
+  --zip-file fileb://deploy.zip \
+  --region us-east-1
+
+# 4. Clean up archive
+rm -f deploy.zip
+```
