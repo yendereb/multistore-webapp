@@ -48,8 +48,18 @@
         uiState.closeCategory();
       }
     }
+    const handleOpen = () => uiState.openCategory();
+    const handleClose = () => uiState.closeCategory();
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('open-category', handleOpen);
+    window.addEventListener('close-category', handleClose);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('open-category', handleOpen);
+      window.removeEventListener('close-category', handleClose);
+    };
   });
 </script>
 

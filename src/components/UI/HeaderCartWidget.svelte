@@ -11,6 +11,9 @@
 
   function handleClick() {
     uiState.openCart();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('open-cart'));
+    }
   }
 </script>
 

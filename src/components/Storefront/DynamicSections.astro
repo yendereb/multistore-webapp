@@ -1,0 +1,123 @@
+---
+import SectionContainer from '../UI/SectionContainer.astro';
+import ProductSlider from './ProductSlider.svelte';
+import type { StorefrontSection } from '../../lib/types';
+import type { SupportedLanguage } from '../../i18n/utils';
+
+interface Props {
+  sections: StorefrontSection[];
+  lang?: SupportedLanguage;
+}
+
+const { sections = [], lang = 'es' } = Astro.props;
+
+// Sort active sections by position
+const sortedSections = [...sections]
+  .filter((s) => s.is_enabled)
+  .sort((a, b) => a.position - b.position);
+---
+
+<div class="storefront-dynamic-sections space-y-4 sm:space-y-6">
+  {sortedSections.map((section) => {
+    const isHtml = section.section_type === 'HTML';
+    const isProductSlider = section.section_type === 'PRODUCT_SLIDER';
+    const isDarkBg = section.container_bg_type === 'gradient' || 
+      (section.container_bg_type === 'solid' && section.container_bg_color && section.container_bg_color.startsWith('#0'));
+
+    return (
+      <section
+        id={`section-${section.id}`}
+        class="max-w-7xl mx-auto px-4 sm:px-6 py-2"
+        aria-label={section.title}
+      >
+        <SectionContainer
+          bgType={section.container_bg_type}
+          bgColor={section.container_bg_color}
+          gradientColors={section.container_gradient_colors}
+          gradientDirection={section.container_gradient_direction}
+          isRounded={section.container_is_rounded}
+          class:list={[
+            'transition-all duration-300',
+            isDarkBg ? 'text-white' : 'text-gray-900 dark:text-gray-100',
+            section.container_bg_type !== 'transparent' ? 'p-6 sm:p-8 md:p-10 border border-emerald-500/10 shadow-lg' : 'py-2',
+          ]}
+        >
+          {isProductSlider && (
+            <ProductSlider
+              client:visible
+              title={section.title}
+              products={section.products || []}
+              lang={lang}
+            />
+          )}
+
+          {isHtml && (
+            <div class:list={[
+              'storefront-html-wrapper w-full overflow-hidden',
+              isDarkBg ? 'is-dark-container' : '',
+            ]}>
+              <Fragment set:html={section.html_content || ''} />
+            </div>
+          )}
+        </SectionContainer>
+      </section>
+    );
+  })}
+</div>
+
+<style is:global>
+  /* Responsive and beautiful formatting for dynamic HTML sections */
+  .storefront-html-wrapper {
+    line-height: 1.6;
+  }
+
+  .storefront-html-wrapper img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    object-fit: cover;
+  }
+
+  .storefront-html-wrapper table {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0.75rem 0.75rem !important;
+  }
+
+  .storefront-html-wrapper td {
+    padding: 0 !important;
+    vertical-align: middle;
+  }
+
+  /* Make tables responsive on mobile */
+  @media (max-width: 640px) {
+    .storefront-html-wrapper table,
+    .storefront-html-wrapper tbody,
+    .storefront-html-wrapper tr,
+    .storefront-html-wrapper td {
+      display: block !important;
+      width: 100% !important;
+    }
+    .storefront-html-wrapper td {
+      margin-bottom: 0.75rem;
+    }
+  }
+
+  /* Inherit contrasting colors inside colored or gradient containers */
+  .storefront-html-wrapper.is-dark-container h1,
+  .storefront-html-wrapper.is-dark-container h2,
+  .storefront-html-wrapper.is-dark-container h3,
+  .storefront-html-wrapper.is-dark-container h4,
+  .storefront-html-wrapper.is-dark-container strong {
+    color: #ffffff;
+  }
+
+  .storefront-html-wrapper.is-dark-container p {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .storefront-html-wrapper.is-dark-container a {
+    color: #6ee7b7;
+    text-decoration: underline;
+  }
+</style>

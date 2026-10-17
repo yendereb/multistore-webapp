@@ -29,8 +29,24 @@
         uiState.closeCart();
       }
     }
+    const handleOpen = () => uiState.openCart();
+    const handleClose = () => uiState.closeCart();
+    const handleAdd = (e: any) => {
+      if (e.detail) uiState.addToCart(e.detail);
+      else uiState.openCart();
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('open-cart', handleOpen);
+    window.addEventListener('close-cart', handleClose);
+    window.addEventListener('add-to-cart', handleAdd);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('open-cart', handleOpen);
+      window.removeEventListener('close-cart', handleClose);
+      window.removeEventListener('add-to-cart', handleAdd);
+    };
   });
 </script>
 

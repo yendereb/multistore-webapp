@@ -8,17 +8,20 @@ import CategoryDrawer from '../components/Drawers/CategoryDrawer.svelte';
 import CartDrawer from '../components/Drawers/CartDrawer.svelte';
 import FooterCopyrights from '../components/Footer/FooterCopyrights.astro';
 import { type SupportedLanguage } from '../i18n/utils';
+import type { TopBar as TopBarType } from '../lib/types';
 
 interface Props {
   title?: string;
   description?: string;
   lang?: SupportedLanguage;
+  topBar?: TopBarType | null;
 }
 
 const {
   title,
   description,
   lang = 'es',
+  topBar = null,
 } = Astro.props;
 ---
 
@@ -33,7 +36,7 @@ const {
   <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
     <!-- Fixed Top Bar & Header Container -->
     <header class="sticky top-0 z-40 w-full shadow-sm">
-      <TopBar lang={lang} />
+      <TopBar lang={lang} topBar={topBar} />
       <HeaderMain lang={lang} />
       <NavigationMenu lang={lang} />
     </header>

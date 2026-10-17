@@ -60,6 +60,32 @@ class UIState {
     this.isCategoryOpen = false;
   }
 
+  addToCart(item: {
+    id: string;
+    name: string;
+    price: number;
+    originalPrice?: number;
+    quantity?: number;
+    imageUrl: string;
+    category: string;
+  }) {
+    const existing = this.cartItems.find((i) => i.id === item.id);
+    if (existing) {
+      existing.quantity += item.quantity || 1;
+    } else {
+      this.cartItems.push({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        originalPrice: item.originalPrice,
+        quantity: item.quantity || 1,
+        imageUrl: item.imageUrl,
+        category: item.category,
+      });
+    }
+    this.openCart();
+  }
+
   updateQuantity(id: string, delta: number) {
     const item = this.cartItems.find((i) => i.id === id);
     if (!item) return;
@@ -82,4 +108,13 @@ if (typeof window !== 'undefined') {
   window.addEventListener('close-cart', () => uiState.closeCart());
   window.addEventListener('open-category', () => uiState.openCategory());
   window.addEventListener('close-category', () => uiState.closeCategory());
+  window.addEventListener('add-to-cart', (e: Event) => {
+    const customEvent = e as CustomEvent<CartItem>;
+    if (customEvent.detail) {
+      uiState.addToCart(customEvent.detail);
+    } else {
+      uiState.openCart();
+    }
+  });
 }
+
