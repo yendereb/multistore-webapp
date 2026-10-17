@@ -1,0 +1,53 @@
+---
+interface Props {
+  bgType?: 'transparent' | 'solid' | 'gradient' | string;
+  bgColor?: string;
+  gradientColors?: string[];
+  gradientDirection?: string;
+  isRounded?: boolean;
+  class?: string;
+  as?: any;
+  id?: string;
+}
+
+const {
+  bgType = 'transparent',
+  bgColor,
+  gradientColors = [],
+  gradientDirection = '135deg',
+  isRounded = true,
+  class: className = '',
+  as: Element = 'section',
+  id,
+} = Astro.props;
+
+// Compute CSS background inline style
+let backgroundStyle = '';
+if (bgType === 'solid' && bgColor) {
+  backgroundStyle = `background-color: ${bgColor};`;
+} else if (bgType === 'gradient') {
+  const validColors = (gradientColors || []).filter((c) => !!c?.trim());
+  if (validColors.length >= 2) {
+    backgroundStyle = `background: linear-gradient(${gradientDirection || '135deg'}, ${validColors.join(', ')});`;
+  } else if (validColors.length === 1) {
+    backgroundStyle = `background-color: ${validColors[0]};`;
+  }
+}
+
+// Rounded corners: reference site uses 1.5rem (rounded-3xl) on container wrappers
+const roundedClass = isRounded ? 'rounded-2xl sm:rounded-3xl' : 'rounded-none';
+const shadowClass = bgType !== 'transparent' ? 'shadow-md dark:shadow-black/30' : '';
+---
+
+<Element
+  id={id}
+  class:list={[
+    'relative overflow-hidden transition-all duration-300',
+    roundedClass,
+    shadowClass,
+    className,
+  ]}
+  style={backgroundStyle}
+>
+  <slot />
+</Element>
