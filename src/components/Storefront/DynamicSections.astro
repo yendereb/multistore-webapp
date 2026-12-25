@@ -3,6 +3,7 @@ import SectionContainer from '../UI/SectionContainer.astro';
 import ProductSlider from './ProductSlider.svelte';
 import type { StorefrontSection } from '../../lib/types';
 import type { SupportedLanguage } from '../../i18n/utils';
+import { sanitizeHtml } from '../../lib/sanitize';
 
 interface Props {
   sections: StorefrontSection[];
@@ -56,7 +57,7 @@ const sortedSections = [...sections]
               'storefront-html-wrapper w-full overflow-hidden',
               isDarkBg ? 'is-dark-container' : '',
             ]}>
-              <Fragment set:html={section.html_content || ''} />
+              <Fragment set:html={sanitizeHtml(section.html_content || '', 'section')} />
             </div>
           )}
         </SectionContainer>

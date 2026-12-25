@@ -3,6 +3,7 @@ import ThemeToggle from '../UI/ThemeToggle.svelte';
 import LanguageSwitcher from '../UI/LanguageSwitcher.svelte';
 import { useTranslations, type SupportedLanguage } from '../../i18n/utils';
 import type { TopBar } from '../../lib/types';
+import { sanitizeHtml } from '../../lib/sanitize';
 
 interface Props {
   lang?: SupportedLanguage;
@@ -11,18 +12,21 @@ interface Props {
 
 const { lang = 'es', topBar = null } = Astro.props;
 const t = useTranslations(lang);
-const hasCustomTopBar = !!(topBar?.is_enabled && topBar?.html?.trim());
+const sanitizedTopBarHtml = topBar?.is_enabled && topBar?.html?.trim()
+  ? sanitizeHtml(topBar.html, 'topbar')
+  : '';
+const hasCustomTopBar = Boolean(sanitizedTopBarHtml);
 ---
 
 <div class="w-full bg-emerald-950 text-white border-b border-emerald-900/60 text-xs py-1.5 px-4 sm:px-6 transition-colors">
   <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 min-h-[28px] max-h-[50px]">
     <!-- Left: Dynamic Banner or Default Announcement -->
     <div class="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap flex-1">
-      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none shrink-0"></span>
       {hasCustomTopBar ? (
         <div
           class="dynamic-topbar-html max-h-[50px] overflow-hidden text-[11px] sm:text-xs font-medium text-emerald-100 [&>p]:m-0 [&>p]:inline"
-          set:html={topBar!.html}
+          set:html={sanitizedTopBarHtml}
         />
       ) : (
         <p class="text-[11px] sm:text-xs font-medium text-emerald-100 truncate">
