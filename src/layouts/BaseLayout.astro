@@ -42,8 +42,16 @@ const {
     </header>
 
     <!-- Interactive Drawers (Svelte Islands) -->
-    <CategoryDrawer client:load />
-    <CartDrawer client:load />
+    <CategoryDrawer
+      client:load
+      title={lang === 'en' ? 'Categories' : 'Categorías'}
+      closeText={lang === 'en' ? 'Close' : 'Cerrar'}
+    />
+    <CartDrawer
+      client:load
+      title={lang === 'en' ? 'Shopping Cart' : 'Carrito de compras'}
+      closeText={lang === 'en' ? 'Close' : 'Cerrar'}
+    />
 
     <!-- Main Page Content -->
     <main class="flex-1 w-full">

@@ -1,8 +1,8 @@
 # multistoreWebapp - Customer Storefront
 
-[![Astro](https://img.shields.io/badge/Astro-5.0-orange.svg)](https://astro.build/)
-[![Svelte](https://img.shields.io/badge/Svelte-5.0-red.svg)](https://svelte.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC.svg)](https://tailwindcss.com/)
+[![Astro](https://img.shields.io/badge/Astro-7.3-orange.svg)](https://astro.build/)
+[![Svelte](https://img.shields.io/badge/Svelte-5.57-red.svg)](https://svelte.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-4.3-38B2AC.svg)](https://tailwindcss.com/)
 [![AWS Amplify](https://img.shields.io/badge/AWS-Amplify-FF9900.svg)](https://aws.amazon.com/amplify/)
 
 Production-ready, highly responsive e-commerce storefront web application built with **Astro**, **Svelte 5**, and **Tailwind CSS**. 
@@ -34,25 +34,51 @@ The design is modeled after modern e-commerce storefronts (featuring brand-signa
 ```text
 multistoreWebapp/
 ├── public/
-│   ├── banner-cannaland-beelabs-2026.webp   # Promotional hero banner
+│   ├── favicon.ico
 │   └── favicon.svg
 ├── src/
 │   ├── components/
-│   │   ├── CartDrawer.svelte                # Collapsible shopping cart drawer
-│   │   ├── CategoryDrawer.svelte            # Collapsible categories menu
-│   │   ├── DynamicSections.svelte          # Reactive dynamic section renderer
-│   │   ├── Footer.astro                     # Minimal copyright footer (.wd-copyrights)
-│   │   ├── Header.astro                     # Main navigation, search, and action triggers
-│   │   └── TopBar.svelte                    # Configurable dynamic top banner
+│   │   ├── Drawers/
+│   │   │   ├── CartDrawer.svelte            # Native <dialog> shopping cart drawer
+│   │   │   └── CategoryDrawer.svelte        # Native <dialog> categories & menu drawer
+│   │   ├── Footer/
+│   │   │   └── FooterCopyrights.astro       # Minimal copyright & legal footer
+│   │   ├── Header/
+│   │   │   ├── HeaderMain.astro             # Main logo, single SearchBar island, account & cart
+│   │   │   ├── NavigationMenu.astro         # Primary navigation links
+│   │   │   ├── SearchBar.svelte             # Search bar with popular tags
+│   │   │   └── TopBar.astro                 # Dynamic sanitized announcement bar
+│   │   ├── Hero/
+│   │   │   └── HeroBanner.astro             # LCP hero banner image
+│   │   ├── SEO/
+│   │   │   └── SEO.astro                    # Meta, Open Graph, Twitter & JSON-LD
+│   │   ├── Storefront/
+│   │   │   ├── DynamicSections.astro        # Sanitized HTML & ProductSlider renderer
+│   │   │   └── ProductSlider.svelte         # Horizontal scroll-snap product slider
+│   │   └── UI/
+│   │       ├── HeaderCartWidget.svelte      # Cart trigger button with badge
+│   │       ├── LanguageSwitcher.svelte      # ES/EN language switcher
+│   │       ├── SectionContainer.astro       # Dynamic background & rounded container
+│   │       └── ThemeToggle.svelte           # Light/dark theme toggle
+│   ├── i18n/
+│   │   ├── ui.ts                            # ES/EN translations dictionary
+│   │   └── utils.ts                         # Translation & path helpers
 │   ├── layouts/
-│   │   └── Layout.astro                     # Base HTML shell with Google Fonts
+│   │   └── BaseLayout.astro                 # Base HTML shell & native drawers
 │   ├── lib/
-│   │   └── types.ts                         # Storefront DTO and TypeScript interfaces
-│   └── pages/
-│       └── index.astro                      # Main landing page
+│   │   ├── api.ts                           # Storefront API client
+│   │   ├── sanitize.ts                      # Allowlist HTML sanitizer for CMS content
+│   │   └── types.ts                         # Storefront DTO & TypeScript interfaces
+│   ├── pages/
+│   │   ├── en/index.astro                   # English homepage
+│   │   └── index.astro                      # Spanish homepage (default)
+│   ├── stores/
+│   │   └── uiStore.svelte.ts                # Reactive Svelte 5 UI & cart state
+│   └── styles/
+│       └── global.css                       # Tailwind 4 theme, color-scheme & modal styles
 ├── astro.config.mjs                         # Astro configuration with Svelte & Tailwind
 ├── package.json
-└── tailwind.config.cjs                      # Custom palette with signature brand green
+└── tsconfig.json
 ```
 
 ---

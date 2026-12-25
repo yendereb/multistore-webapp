@@ -1,7 +1,7 @@
 ---
 import SearchBar from './SearchBar.svelte';
 import HeaderCartWidget from '../UI/HeaderCartWidget.svelte';
-import { useTranslations, type SupportedLanguage } from '../../i18n/utils';
+import { useTranslations, useTranslatedPath, type SupportedLanguage } from '../../i18n/utils';
 
 interface Props {
   lang?: SupportedLanguage;
@@ -9,12 +9,13 @@ interface Props {
 
 const { lang = 'es' } = Astro.props;
 const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
 ---
 
 <div class="w-full bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800/80 transition-colors">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3 sm:gap-6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 sm:gap-6">
     <!-- Left: Mobile Menu Trigger + Site Logo -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-3 order-1">
       <!-- Mobile Drawer Open Button -->
       <button
         type="button"
@@ -35,13 +36,12 @@ const t = useTranslations(lang);
           width="135"
           height="63"
           class="h-10 sm:h-12 w-auto object-contain transition-transform group-hover:scale-102"
-          fetchpriority="high"
         />
       </a>
     </div>
 
-    <!-- Center: Search Bar (Desktop & Tablet) -->
-    <div class="flex-1 max-w-2xl hidden md:block">
+    <!-- Center: Search Bar (single hydrated island for mobile & desktop) -->
+    <div class="order-3 basis-full md:order-2 md:basis-auto md:flex-1 md:max-w-2xl">
       <SearchBar
         client:load
         placeholder={t('header.search.placeholder')}
@@ -51,10 +51,10 @@ const t = useTranslations(lang);
     </div>
 
     <!-- Right: Account Sign-in / Sign-up & Cart Widget -->
-    <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+    <div class="flex items-center gap-2 sm:gap-4 shrink-0 order-2 md:order-3">
       <!-- Sign In / Sign Up Link -->
       <a
-        href="/account"
+        href={translatePath('/account')}
         class="hidden sm:flex items-center gap-2.5 p-2 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-emerald-500/10 dark:hover:bg-emerald-500/15 transition-all text-xs font-semibold group"
       >
         <div class="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-950 transition-colors">
@@ -77,16 +77,6 @@ const t = useTranslations(lang);
         itemsText={t('header.cart.items')}
       />
     </div>
-  </div>
-
-  <!-- Mobile Search Bar (visible on small screens) -->
-  <div class="px-4 pb-3 md:hidden">
-    <SearchBar
-      client:load
-      placeholder={t('header.search.placeholder')}
-      searchBtnText={t('header.search.btn')}
-      popularText={t('header.search.popular')}
-    />
   </div>
 </div>
 
