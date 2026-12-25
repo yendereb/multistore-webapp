@@ -9,6 +9,7 @@
 }
 
 :root {
+  color-scheme: light;
   --primary-color: #059669;
   --primary-hover: #047857;
   --info-color: #0284c7;
@@ -22,6 +23,7 @@
 }
 
 html.dark {
+  color-scheme: dark;
   --primary-color: #10b981;
   --primary-hover: #34d399;
   --info-color: #38bdf8;
@@ -81,4 +83,38 @@ body {
 
 .primary-button:active {
   transform: translateY(0);
+}
+
+/* Native modal drawers: prevent underlying page scrolling and scroll chaining */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(4px);
+}
+
+/* Missing utility classes used across navigation, search, sliders, and theme toggle */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-spin-slow {
+    animation: spin 8s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.scroll-smooth {
+    scroll-behavior: auto;
+  }
 }

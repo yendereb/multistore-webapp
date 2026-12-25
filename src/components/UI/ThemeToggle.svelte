@@ -45,10 +45,10 @@
   title={`Cambiar a modo ${currentTheme === 'dark' ? 'claro' : 'oscuro'}`}
 >
   {#if currentTheme === 'dark'}
-    <Sun class="w-3.5 h-3.5 text-amber-400 animate-spin-slow" />
-    <span class="hidden sm:inline text-[11px] text-gray-200">Claro</span>
+    <Sun class="w-3.5 h-3.5 text-amber-300 animate-spin-slow" />
+    <span class="hidden sm:inline text-[11px] text-emerald-50">Claro</span>
   {:else}
-    <Moon class="w-3.5 h-3.5 text-emerald-600" />
-    <span class="hidden sm:inline text-[11px] text-gray-700">Oscuro</span>
+    <Moon class="w-3.5 h-3.5 text-emerald-300" />
+    <span class="hidden sm:inline text-[11px] text-emerald-50">Oscuro</span>
   {/if}
 </button>

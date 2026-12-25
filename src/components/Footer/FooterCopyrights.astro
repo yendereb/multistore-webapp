@@ -50,9 +50,8 @@ const countries = [
               alt={`Bandera de ${country.name}`}
               width="16"
               height="12"
-              class="w-4 h-auto rounded-xs object-cover inline-block"
+              class="country-flag w-4 h-auto rounded-xs object-cover inline-block"
               loading="lazy"
-              onerror="this.style.display='none'"
             />
             <span>{country.name}</span>
           </a>
@@ -81,3 +80,11 @@ const countries = [
     </div>
   </div>
 </footer>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>('img.country-flag').forEach((img) => {
+    img.addEventListener('error', () => {
+      img.style.display = 'none';
+    }, { once: true });
+  });
+</script>

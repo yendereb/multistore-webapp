@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { X, ShoppingBag, Trash2, Plus, Minus, ArrowRight, Truck, ShieldCheck } from '@lucide/svelte';
   import { uiState } from '../../stores/uiStore.svelte';
 
@@ -15,6 +14,8 @@
     freeShippingThreshold = 999,
   }: Props = $props();
 
+  let dialogEl = $state<HTMLDialogElement | null>(null);
+
   const freeShippingProgress = $derived(
     Math.min(100, Math.round((uiState.cartSubtotal / freeShippingThreshold) * 100))
   );
@@ -23,50 +24,40 @@
     Math.max(0, freeShippingThreshold - uiState.cartSubtotal)
   );
 
-  onMount(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && uiState.isCartOpen) {
-        uiState.closeCart();
-      }
+  // Sync native <dialog> modal state with uiState (provides inert backdrop, Esc & focus return)
+  $effect(() => {
+    if (!dialogEl) return;
+    if (uiState.isCartOpen) {
+      if (!dialogEl.open) dialogEl.showModal();
+    } else if (dialogEl.open) {
+      dialogEl.close();
     }
-    const handleOpen = () => uiState.openCart();
-    const handleClose = () => uiState.closeCart();
-    const handleAdd = (e: any) => {
-      if (e.detail) uiState.addToCart(e.detail);
-      else uiState.openCart();
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('open-cart', handleOpen);
-    window.addEventListener('close-cart', handleClose);
-    window.addEventListener('add-to-cart', handleAdd);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('open-cart', handleOpen);
-      window.removeEventListener('close-cart', handleClose);
-      window.removeEventListener('add-to-cart', handleAdd);
-    };
   });
+
+  function handleDialogClick(e: MouseEvent) {
+    // Light-dismiss when clicking the backdrop (outside the inner panel)
+    if (e.target === dialogEl) {
+      uiState.closeCart();
+    }
+  }
+
+  function handleDialogClose() {
+    if (uiState.isCartOpen) {
+      uiState.closeCart();
+    }
+  }
 </script>
 
-{#if uiState.isCartOpen}
-  <!-- Backdrop -->
-  <div
-    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs transition-opacity duration-300"
-    onclick={() => uiState.closeCart()}
-    role="button"
-    tabindex="0"
-    onkeydown={(e) => e.key === 'Escape' && uiState.closeCart()}
-    aria-label="Cerrar carrito"
-  ></div>
-
+<dialog
+  bind:this={dialogEl}
+  aria-label={title}
+  onclose={handleDialogClose}
+  onclick={handleDialogClick}
+  class="m-0 ml-auto h-dvh max-h-none w-full max-w-sm sm:max-w-md bg-transparent p-0 border-0 shadow-2xl open:flex open:flex-col"
+>
   <!-- Right Drawer Panel -->
-  <aside
-    class="fixed top-0 bottom-0 right-0 z-50 w-full max-w-sm sm:max-w-md bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col transition-transform duration-300 transform translate-x-0"
-    role="dialog"
-    aria-modal="true"
-    aria-label={title}
+  <div
+    class="w-full h-full bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 flex flex-col"
   >
     <!-- Drawer Header -->
     <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/80">
@@ -140,6 +131,8 @@
               <img
                 src={item.imageUrl}
                 alt={item.name}
+                width="80"
+                height="80"
                 class="w-20 h-20 object-contain rounded-xl bg-gray-50 dark:bg-gray-800/60 p-1 border border-gray-100 dark:border-gray-800 shrink-0"
                 loading="lazy"
               />
@@ -252,5 +245,5 @@
         </div>
       </div>
     {/if}
-  </aside>
-{/if}
+  </div>
+</dialog>

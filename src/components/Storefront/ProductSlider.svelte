@@ -47,11 +47,6 @@
 
     uiState.addToCart(item);
 
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('add-to-cart', { detail: item }));
-      window.dispatchEvent(new CustomEvent('open-cart'));
-    }
-
     // Flash added state for feedback
     addedIds[product.id] = true;
     setTimeout(() => {
@@ -73,10 +68,10 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
     <div>
       <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        <h3 class="text-xl sm:text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none"></span>
+        <h2 class="text-xl sm:text-2xl font-black text-gray-900 dark:text-white tracking-tight">
           {title}
-        </h3>
+        </h2>
         <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
           {products.length} {isEn ? 'items' : 'productos'}
         </span>
@@ -152,6 +147,7 @@
             loading="lazy"
             onerror={(e) => {
               const target = e.currentTarget as HTMLImageElement;
+              target.onerror = null;
               target.src = 'https://cannaland.mx/wp-content/uploads/2025/06/logo-cannaland-e1788554267313.webp';
             }}
           />
@@ -166,12 +162,12 @@
               </span>
             {/if}
 
-            <h4
+            <h3
               class="text-xs sm:text-sm font-bold text-gray-900 dark:text-gray-100 line-clamp-2 mt-1 leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors"
               title={product.name}
             >
               {product.name}
-            </h4>
+            </h3>
           </div>
 
           <!-- Price & Add Button -->
@@ -191,14 +187,14 @@
                   ? 'bg-emerald-700 text-white'
                   : 'bg-emerald-600 hover:bg-emerald-500 text-white'
               }"
-              aria-label={`Agregar ${product.name} al carrito`}
+              aria-label={isEn ? `Add ${product.name} to cart` : `Agregar ${product.name} al carrito`}
             >
               {#if isAdded}
                 <Check class="w-3.5 h-3.5" />
                 <span>{isEn ? 'Added' : '¡Listo!'}</span>
               {:else}
                 <ShoppingBag class="w-3.5 h-3.5" />
-                <span>+ Carrito</span>
+                <span>{isEn ? '+ Cart' : '+ Carrito'}</span>
               {/if}
             </button>
           </div>

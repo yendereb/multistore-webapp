@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { X, Sparkles, ChevronRight, Layers, Menu, Flame } from '@lucide/svelte';
   import { uiState } from '../../stores/uiStore.svelte';
 
@@ -11,6 +10,7 @@
   let { title = 'Categorías', closeText = 'Cerrar' }: Props = $props();
 
   let activeTab = $state<'categories' | 'menu'>('categories');
+  let dialogEl = $state<HTMLDialogElement | null>(null);
 
   const categories = [
     { name: 'Autocultivo', href: '/autocultivo', icon: '🌱', count: 48 },
@@ -21,7 +21,7 @@
     { name: 'Comestibles', href: '/comestibles', icon: '🍪', count: 42 },
     { name: 'Extractos y Wax', href: '/extractos', icon: '🍯', count: 28 },
     { name: 'Bebidas', href: '/bebidas', icon: '🥤', count: 18 },
-    { name: 'Vitaminas y Suplementos', href: '/vitaminas-suplementeos', icon: '💊', count: 54 },
+    { name: 'Vitaminas y Suplementos', href: '/vitaminas-suplementos', icon: '💊', count: 54 },
     { name: 'SuperFoods', href: '/superfoods', icon: '🍎', count: 22 },
     { name: 'Mascotas', href: '/mascotas', icon: '🐾', count: 15 },
     { name: 'Cuidado Personal', href: '/cuidado-personal', icon: '✨', count: 30 },
@@ -42,44 +42,40 @@
     { name: 'Ayuda', href: '/ayuda' },
   ];
 
-  onMount(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && uiState.isCategoryOpen) {
-        uiState.closeCategory();
-      }
+  // Sync native <dialog> modal state with uiState (provides inert backdrop, Esc & focus return)
+  $effect(() => {
+    if (!dialogEl) return;
+    if (uiState.isCategoryOpen) {
+      if (!dialogEl.open) dialogEl.showModal();
+    } else if (dialogEl.open) {
+      dialogEl.close();
     }
-    const handleOpen = () => uiState.openCategory();
-    const handleClose = () => uiState.closeCategory();
-
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('open-category', handleOpen);
-    window.addEventListener('close-category', handleClose);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('open-category', handleOpen);
-      window.removeEventListener('close-category', handleClose);
-    };
   });
+
+  function handleDialogClick(e: MouseEvent) {
+    // Light-dismiss when clicking the backdrop (outside the inner panel)
+    if (e.target === dialogEl) {
+      uiState.closeCategory();
+    }
+  }
+
+  function handleDialogClose() {
+    if (uiState.isCategoryOpen) {
+      uiState.closeCategory();
+    }
+  }
 </script>
 
-{#if uiState.isCategoryOpen}
-  <!-- Backdrop -->
-  <div
-    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs transition-opacity duration-300"
-    onclick={() => uiState.closeCategory()}
-    role="button"
-    tabindex="0"
-    onkeydown={(e) => e.key === 'Escape' && uiState.closeCategory()}
-    aria-label="Cerrar menú de categorías"
-  ></div>
-
+<dialog
+  bind:this={dialogEl}
+  aria-label={title}
+  onclose={handleDialogClose}
+  onclick={handleDialogClick}
+  class="m-0 mr-auto h-dvh max-h-none w-full max-w-sm sm:max-w-md bg-transparent p-0 border-0 shadow-2xl open:flex open:flex-col"
+>
   <!-- Left Drawer Panel -->
-  <aside
-    class="fixed top-0 bottom-0 left-0 z-50 w-full max-w-sm sm:max-w-md bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col transition-transform duration-300 transform translate-x-0"
-    role="dialog"
-    aria-modal="true"
-    aria-label={title}
+  <div
+    class="w-full h-full bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col"
   >
     <!-- Drawer Header -->
     <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/80">
@@ -101,9 +97,17 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="grid grid-cols-2 p-1.5 mx-4 mt-3 rounded-xl bg-gray-100 dark:bg-gray-800/60 text-xs font-semibold">
+    <div
+      role="tablist"
+      aria-label="Secciones del menú"
+      class="grid grid-cols-2 p-1.5 mx-4 mt-3 rounded-xl bg-gray-100 dark:bg-gray-800/60 text-xs font-semibold"
+    >
       <button
         type="button"
+        role="tab"
+        id="drawer-tab-categories"
+        aria-selected={activeTab === 'categories'}
+        aria-controls="drawer-panel-categories"
         onclick={() => (activeTab = 'categories')}
         class={`flex items-center justify-center gap-1.5 py-2 rounded-lg transition-all cursor-pointer ${
           activeTab === 'categories'
@@ -116,6 +120,10 @@
       </button>
       <button
         type="button"
+        role="tab"
+        id="drawer-tab-menu"
+        aria-selected={activeTab === 'menu'}
+        aria-controls="drawer-panel-menu"
         onclick={() => (activeTab = 'menu')}
         class={`flex items-center justify-center gap-1.5 py-2 rounded-lg transition-all cursor-pointer ${
           activeTab === 'menu'
@@ -131,7 +139,12 @@
     <!-- Drawer Content List -->
     <div class="flex-1 overflow-y-auto px-4 py-3 divide-y divide-gray-100 dark:divide-gray-800/50">
       {#if activeTab === 'categories'}
-        <div class="space-y-1">
+        <div
+          role="tabpanel"
+          id="drawer-panel-categories"
+          aria-labelledby="drawer-tab-categories"
+          class="space-y-1"
+        >
           {#each categories as cat}
             <a
               href={cat.href}
@@ -152,7 +165,12 @@
           {/each}
         </div>
       {:else}
-        <div class="space-y-1">
+        <div
+          role="tabpanel"
+          id="drawer-panel-menu"
+          aria-labelledby="drawer-tab-menu"
+          class="space-y-1"
+        >
           {#each menuItems as item}
             <a
               href={item.href}
@@ -190,5 +208,5 @@
         Productos certificados con trazabilidad de laboratorio y entrega discreta garantizada.
       </p>
     </div>
-  </aside>
-{/if}
+  </div>
+</dialog>
