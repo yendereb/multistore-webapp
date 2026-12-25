@@ -33,7 +33,7 @@
 
   function handleAddToCart(product: ProductSummary) {
     const imageUrl = product.images?.[0] || 'https://cannaland.mx/wp-content/uploads/2025/06/logo-cannaland-e1788554267313.webp';
-    const price = product.base_price ?? 99.0;
+    const price = product.base_price ?? 9900;
     const category = product.category_name || product.store_name || 'Cannaland';
 
     const item = {
@@ -54,8 +54,8 @@
     }, 1500);
   }
 
-  function formatPrice(val?: number) {
-    const num = val ?? 0;
+  function formatPrice(cents?: number) {
+    const num = (cents ?? 0) / 100;
     return new Intl.NumberFormat('es-MX', {
       style: 'currency',
       currency: 'MXN',
